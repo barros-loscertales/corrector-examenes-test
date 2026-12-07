@@ -1,0 +1,23 @@
+name: Actualizar archivo único en la release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'corrector_test_app/index.html'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Subir a la release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp corrector_test_app/index.html corrector-examenes.html
+          gh release upload v1.0.0 corrector-examenes.html --clobber
