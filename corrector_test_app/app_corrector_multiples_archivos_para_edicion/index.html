@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corrector de Exámenes Test</title>
+  <link rel="stylesheet" href="../../corrector_test_ablcc_single_file/multiple_files_for_edition/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>ߓ Asistente Corrección de Pruebas Tipo Test</h1>
+      <p style="font-size: 12px; margin: 10px 0 5px 0; font-weight: 500;">A. Barrós-Loscertales</p>
+      <p style="font-size: 11px; opacity: 0.85; margin: 0 0 10px 0;">
+        <span style="display: inline-block;">Creative Commons CC BY-NC</span> |
+        <a href="https://latentbrainproject.wordpress.com/" target="_blank" rel="noopener noreferrer" style="color: rgba(255, 255, 255, 0.95); text-decoration: underline;">Latent Brain Project</a>
+      </p>
+      <p>Herramienta para corregir exámenes de múltiple opción con análisis estadístico</p>
+
+      <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-primary" onclick="saveData()" style="padding: 10px 20px; margin: 0; background: #27ae60;"><span class="abl-badge" aria-hidden="true">ABL</span> Guardar Datos</button>
+        <button class="btn-primary" onclick="loadData()" style="padding: 10px 20px; margin: 0; background: #3498db;"><span class="abl-badge" aria-hidden="true">ABL</span> Cargar Datos</button>
+        <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="handleFileLoad(event)">
+      </div>
+      <div id="saveStatus" style="margin-top: 10px; font-size: 12px; color: rgba(255,255,255,0.9);"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-button active" onclick="switchTab('tab1', event)">1. Crear Plantilla</button>
+      <button class="tab-button" onclick="switchTab('tab2', event)">2. Versiones</button>
+      <button class="tab-button" onclick="switchTab('tab3', event)">3. Respuestas</button>
+      <button class="tab-button" onclick="switchTab('tab4', event)">4. Análisis</button>
+      <button class="tab-button" onclick="switchTab('tab5', event)">5. Calificaciones</button>
+    </div>
+
+    <div id="tab1" class="content active">
+      <div class="section">
+        <div class="section-title">Paso 1: Crear la Plantilla de Corrección</div>
+        <div class="info-box">
+          <strong>ߒ Instrucciones:</strong><br>
+          Introduce una pregunta y sus respuestas correctas por línea.<br>
+          <strong>Formato:</strong> número_pregunta espacio número(s)_alternativa(s)<br>
+          <strong>Ejemplos:</strong> "1 3", "2 1", "3 24", "4 2", "5 4"
+        </div>
+
+        <div class="form-group">
+          <label>Plantilla de Corrección (una pregunta por línea)</label>
+          <textarea id="templateText">1 3
+2 1
+3 24
+4 2
+5 4</textarea>
+        </div>
+
+        <div class="button-group">
+          <button class="btn-primary" onclick="createTemplate()">Crear Plantilla</button>
+          <button class="btn-secondary" onclick="clearTemplate()">Limpiar</button>
+        </div>
+
+        <div id="templateStatus"></div>
+        <div id="templateDisplay" class="template-list hidden">
+          <h3 style="margin-top: 0; font-size: 14px; color: var(--color-primary); margin-bottom: 10px;">✓ Plantilla Creada</h3>
+          <div id="templateItems"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Información de la Plantilla</div>
+        <div id="templateInfo" class="stats-grid"></div>
+      </div>
+    </div>
+
+    <div id="tab2" class="content">
+      <div class="section">
+        <div class="section-title">Paso 2: Configurar Versiones del Examen</div>
+        <div class="info-box" style="background: #e8f4f8;">
+          <strong>ߓ Explicación:</strong> Si ha creado varias versiones del examen con preguntas en diferente orden, indique cómo se reorganizaron las preguntas entre versiones.
+        </div>
+
+        <div class="form-group">
+          <label><strong>Versión A (Original)</strong></label>
+          <div class="info-box">
+            <h4 style="margin-top: 0; margin-bottom: 12px; color: #2c3e50;">📌 Explicación:</h4>
+            <p style="margin-bottom: 10px;">Si ha creado varias versiones del examen con preguntas en diferente orden, indique cómo se reorganizaron las preguntas entre versiones.</p>
+
+            <h5 style="margin-top: 15px; margin-bottom: 10px; color: #2c3e50;">📋 Ejemplo práctico:</h5>
+            <p style="background-color: #f0f4f8; padding: 12px; border-left: 4px solid #3498db; margin: 10px 0; font-size: 13px;">
+              <strong>Supongamos que tiene 4 preguntas en la plantilla original:</strong><br>
+              <strong>Versión A (original):</strong> P1, P2, P3, P4<br>
+              <strong>Versión B (alternativa):</strong> P3, P1, P4, P2<br><br>
+              <strong>¿Cómo escribirlo aquí?</strong><br>
+              En cada línea: <strong>posición_en_versión</strong> <strong>pregunta_original</strong><br>
+              Así, para Versión B:<br>
+              1 3<br>
+              2 1<br>
+              3 4<br>
+              4 2
+            </p>
+
+            <p style="background-color: #e8f5e9; padding: 12px; border-left: 4px solid #27ae60; margin: 10px 0; font-size: 13px;">
+              <strong>ℹ️ Si tiene más versiones (C, D):</strong> Añada el mismo tipo de mapeo (posición → original). Si deja una posición sin poner, se asume identidad (p.ej., 5 → 5).
+            </p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="versionBText"><strong>Versión B (si existe)</strong></label>
+          <textarea id="versionBText" placeholder="Dejar en blanco si no hay Versión B" style="min-height: 80px;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="versionCText"><strong>Versión C (si existe)</strong></label>
+          <textarea id="versionCText" placeholder="Dejar en blanco si no hay Versión C" style="min-height: 80px;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="versionDText"><strong>Versión D (si existe)</strong></label>
+          <textarea id="versionDText" placeholder="Dejar en blanco si no hay Versión D" style="min-height: 80px;"></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="setupVersions()">Configurar Versiones</button>
+        <div id="versionStatus"></div>
+      </div>
+    </div>
+
+    <div id="tab3" class="content">
+      <div class="section">
+        <div class="section-title">Paso 3: Introducir Respuestas de Estudiantes</div>
+
+        <div class="info-box">
+          <strong>ߓ Formato de entrada:</strong><br>
+          Nombre Apellido1 Apellido2 DNI/Pasaporte Versión Vector_respuestas<br><br>
+          <strong>Notas:</strong> la versión es una letra (A/B/C/D). El vector debe tener una cifra por pregunta (0-4; 0 = en blanco).<br><br>
+          <strong>Ejemplos:</strong><br>
+          Manuel Pérez López 73450203X A 13242<br>
+          Ana García Rodríguez 45678901Y B 21342
+        </div>
+
+        <div class="form-group">
+          <label>Respuestas de los Estudiantes (una por línea)</label>
+          <textarea id="responsesText" style="min-height: 150px;"></textarea>
+        </div>
+
+        <div class="button-group">
+          <button class="btn-primary" onclick="inputResponses()">Procesar Respuestas</button>
+          <button class="btn-secondary" onclick="clearResponses()">Limpiar</button>
+        </div>
+
+        <div id="responsesStatus"></div>
+      </div>
+    </div>
+
+    <div id="tab4" class="content">
+      <div class="section">
+        <div class="section-title">Análisis Detallado de Preguntas</div>
+
+        <div class="info-box" style="background: #fff3cd; border-left-color: #f39c12;">
+          <strong>⚠️ Índice de Discriminación (U-L):</strong><br>
+          &gt; 0.40: Excelente | 0.20-0.40: Aceptable | &lt; 0.20: Débil
+        </div>
+
+                <div class="info-box" style="background: #e8f5e9; border-left-color: #27ae60;">
+                    <strong>Fórmula (Índice de Discriminación U-L):</strong><br>
+                    Se calcula como la diferencia entre la proporción de aciertos del grupo de mayor rendimiento (U) y la del grupo de menor rendimiento (L):<br>
+                    <span style="font-family: 'Courier New', monospace; font-size: 12px;">
+                        D = p<sub>U</sub> − p<sub>L</sub>, donde p = (# aciertos en la pregunta) / (tamaño del grupo)
+                    </span><br>
+                    Interpretación: valores altos indican que la pregunta discrimina mejor entre estudiantes con alto vs. bajo rendimiento.
+                </div>
+
+
+        <div id="analysisContent">
+          <div class="info-box">Introduzca respuestas y plantilla primero para ver el análisis.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab5" class="content">
+      <div class="section">
+        <div class="section-title">Resultados de Calificación</div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total de Estudiantes</h3>
+            <div class="value" id="totalStudents">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Calificación Media</h3>
+            <div class="value" id="avgGrade">0.00</div>
+          </div>
+          <div class="stat-card">
+            <h3>Calificación Máxima</h3>
+            <div class="value" id="maxGrade">0.00</div>
+          </div>
+          <div class="stat-card">
+            <h3>Calificación Mínima</h3>
+            <div class="value" id="minGrade">0.00</div>
+          </div>
+        </div>
+
+        <div class="section" style="margin-top: 30px;">
+          <div class="section-title">Opciones de Exportación</div>
+          <div class="export-controls">
+            <button class="export-btn" onclick="exportToCSV()">Listado notas CSV</button>
+            <button class="export-btn" onclick="exportVectorsHTML()">Respuestas individuales HTML</button>
+            <button class="export-btn" onclick="exportWrongAnswers()">Errores para Excel (CSV)</button>
+            <button class="export-btn" onclick="exportToJSON()">Listado de Notas JSON</button>
+            <button class="export-btn" onclick="printResults()">Imprimir listado (sin nombre)</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Listado de Estudiantes</div>
+          <div id="gradesTable"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../corrector_test_ablcc_single_file/multiple_files_for_edition/app.js"></script>
+</body>
+</html>
